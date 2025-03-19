@@ -1,117 +1,122 @@
 # Constructing a Snakefile
 
-This wiki page guides readers in creating a basic `Snakefile`, the core component of a Snakemake workflow, by introducing the structure and essential elements of a rule.
+This wiki page guides you through creating a basic `Snakefile` that matches our tutorial example, explaining the structure and essential elements of a Snakemake workflow.
 
 ## 1. Introduction to the Snakefile
 
 In Snakemake, workflows are defined in a file named `Snakefile`. This file contains a series of rules that specify how to transform input files into output files, effectively outlining the steps of your data analysis pipeline.
 
-## 2. Anatomy of a Rule
+## 2. Project Structure
 
-`rule` is a keyword that defines a step in Snakemake. The relationship between rules is determined by their input and output files. Input/output files are specific files. The first rule is conventionally called `all` and represents the final step of the workflow. It has no output, and its input corresponds to the expected final result of the pipeline.
+Our tutorial uses a simple project structure:
+```
+my_project/
+│── data/
+│   └── input.txt
+│── Snakefile
+│── config.yaml
+```
 
-To summarize, each rule should at least consist of:
+- `data/`: Stores input data files
+- `Snakefile`: Contains the workflow rules
+- `config.yaml`: Configuration file for customizable parameters
 
-- **Name:** a unique identifier for the rule.
-- **Input:** the file(s) required for the rule to run.
-- **Output:** the file(s) produced by the rule.
-- **Shell Command:** the command executed to transform the input into the output.
+## 3. Anatomy of a Rule
 
-## 3. Example of a Simple Rule
+Each rule in Snakemake consists of several key components:
+
+- **Name:** A unique identifier for the rule
+- **Input:** The file(s) required for the rule to run
+- **Output:** The file(s) produced by the rule
+- **Shell Command:** The command executed to transform the input into the output
+
+The first rule is conventionally called `all` and represents the final target of the workflow. It has no output, and its input corresponds to the expected final result of the pipeline.
+
+## 4. Example Rules from Our Tutorial
 
 ```python
-rule all:
-    input:
-        "output/hello.txt"
-
-rule copy_file:
-    input: "data/hello.txt"
-    output: "output/hello.txt"
-    shell: "cp {input} {output}"
-```
-
-This example shows two rules:
-
-- The `all` rule expects the file `output/hello.txt` as its final output.
-- The `example_rule` copies the input file to the output location.
-
-## 4. Creating a DAG
-
-To generate a graph of your workflow, including all samples:
-
-```bash
-snakemake -s Snakefile --dag | dot -Tpng -o dag.png
-```
-
-For complex workflows with many samples, a simplified rule graph can be generated:
-
-```bash
-snakemake -s Snakefile --rulegraph | dot -Tpng -o rg.png
-```
-
-## 5. Using Wildcards
-
-To scale workflows, Snakemake offers wildcards (placeholders):
-
-```python
-samples = ['A', 'B']
+configfile: "config.yaml"
 
 rule all:
-    input:
-        expand("stats/{sample}.txt", sample=samples)
+    input: config["output_file"]
 
-rule count:
-    input: "{sample}.fastq"
-    output: "stats/{sample}.txt"
-    shell: "wc {input} > {output}"
+rule process_data:
+    input: config["input_file"]
+    output: config["output_file"]
+    shell:
+        "awk '{print $1, $1}' {input} > {output}"
 ```
 
-Wildcards allow the same rule to handle multiple files. For large sample lists, use the `expand()` function.
+This example shows:
 
-## 6. Python Instead of Shell
+1. **Configuration Loading:** `configfile: "config.yaml"` loads parameters from our config file
+2. **The `all` Rule:** Defines the final target using the output file from config
+3. **The `process_data` Rule:** 
+   - Reads from the input file specified in config
+   - Uses `awk` to duplicate each line
+   - Writes to the output file specified in config
 
-You can replace shell commands with Python code using the `run` keyword:
+## 5. Configuration File
 
-```python
-rule count:
-    input: "{sample}.fastq"
-    output: "stats/{sample}.txt"
-    run:
-        count = sum(1 for _ in open(input[0]))
-        with open(output[0], "w") as f:
-            f.write(f"{count // 4}\n")
+Our tutorial uses a `config.yaml` file to make the workflow more flexible:
+
+```yaml
+input_file: "data/input.txt"
+output_file: "data/output.txt"
 ```
 
-For more complex scripts, use an external Python file with the `script` keyword:
+This allows us to:
+- Easily change input/output file paths
+- Share the same workflow with different configurations
+- Keep file paths in one central location
 
-```python
-rule count:
-    input: "{sample}.fastq"
-    output: "stats/{sample}.txt"
-    script: "script.py"
-```
+## 6. Running the Workflow
 
-In `script.py`, use the `snakemake` namespace:
+To execute the workflow, use these commands:
 
-```python
-count = sum(1 for _ in open(snakemake.input[0]))
-with open(snakemake.output[0], "w") as f:
-    f.write(f"{count // 4}\n")
-```
+- **Dry Run:** Check the workflow without running it
+  ```bash
+  snakemake -n
+  ```
 
-## 7. Using Onsuccess
+- **Execute Workflow:** Run the workflow with one core
+  ```bash
+  snakemake -j1
+  ```
 
-The `onsuccess` option can be used to execute Python code after successful workflow completion:
+- **Show Commands:** Display executed shell commands
+  ```bash
+  snakemake -p
+  ```
 
-```python
-onsuccess:
-    import glob
-    with open("out.html", "w") as f:
-        for filename in glob.glob("stats/*.txt"):
-            with open(filename) as infile:
-                f.write(f"{filename}: {infile.read()}<br>")
-```
+- **Visualize DAG:** Generate a workflow diagram
+  ```bash
+  snakemake --dag | dot -Tpng > dag.png
+  ```
 
-This example generates an HTML summary report.
+## 7. Understanding the Example
 
-> For more advanced details, visit the [Advanced Topics Wiki](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Advanced%E2%80%90Topics).
+Our tutorial's workflow:
+1. Takes a simple text file (`data/input.txt`) containing:
+   ```
+   A
+   B
+   C
+   ```
+2. Uses `awk` to duplicate each line
+3. Produces an output file (`data/output.txt`) with:
+   ```
+   A A
+   B B
+   C C
+   ```
+
+## 8. Best Practices
+
+1. **Use Configuration Files:** Makes workflows more maintainable and reusable
+2. **Start with `all` Rule:** Always define your final target first
+3. **Clear Rule Names:** Use descriptive names that explain the rule's purpose
+4. **Document Dependencies:** Clearly specify input and output files
+5. **Test with Dry Run:** Always check your workflow before running it
+
+> For more advanced topics and complex workflow examples, visit the [Advanced Topics Wiki](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Advanced%E2%80%90Topics).
