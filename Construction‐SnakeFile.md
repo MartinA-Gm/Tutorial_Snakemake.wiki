@@ -1,155 +1,117 @@
-# First version has to be modified
+# Constructing a Snakefile
 
-> Pour l'explication du squelette d'un snakefile, nous nous baserons sur l'exemple 1 présenté dans le wiki [création-workflow-snakemake](https://github.com/Antoine2596/Hackathon_LMMM/wiki/Snakemake%E2%80%90workflow%E2%80%90creation) et dans le cours Ecampus
+This wiki page guides readers in creating a basic `Snakefile`, the core component of a Snakemake workflow, by introducing the structure and essential elements of a rule.
 
-# Explication du squelette d'un snakefile
+## 1. Introduction to the Snakefile
 
-## Rule
+In Snakemake, workflows are defined in a file named `Snakefile`. This file contains a series of rules that specify how to transform input files into output files, effectively outlining the steps of your data analysis pipeline.
 
-`rule` est un mot-clé qui définit une étape dans Snakemake.
-La relation entre les règles est déterminée par leurs fichiers d’entrée et de sortie.
-Les fichiers d'entrée/sortie sont des fichiers spécifiques.
-La première règle est appelée `all` par convention et représente la dernière étape du workflow.
-Elle n’a donc pas de sortie, et son entrée correspond au résultat final attendu du pipeline.
+## 2. Anatomy of a Rule
 
-```
+`rule` is a keyword that defines a step in Snakemake. The relationship between rules is determined by their input and output files. Input/output files are specific files. The first rule is conventionally called `all` and represents the final step of the workflow. It has no output, and its input corresponds to the expected final result of the pipeline.
+
+To summarize, each rule should at least consist of:
+
+- **Name:** a unique identifier for the rule.
+- **Input:** the file(s) required for the rule to run.
+- **Output:** the file(s) produced by the rule.
+- **Shell Command:** the command executed to transform the input into the output.
+
+## 3. Example of a Simple Rule
+
+```python
 rule all:
     input:
-        "stats/A.txt"
+        "output/hello.txt"
 
-rule count:
-    input: "A.fastq"
-    output: "stats/A.txt"
-    shell: "wc A.fastq > stats/A.txt"
+rule copy_file:
+    input: "data/hello.txt"
+    output: "output/hello.txt"
+    shell: "cp {input} {output}"
 ```
-## Création d'un DAG
 
-Pour générer une image représentant votre workflow, y compris tous les échantillons :
-`snakemake -s Snakefile --dag | dot -Tpng -o dag.png`
+This example shows two rules:
 
-Si vous avez de nombreux échantillons, le DAG peut être trop complexe. Une représentation simplifiée, appelée `rulegraph`, montre uniquement les règles (sans afficher le DAG complet avec tous les échantillons) :
-`snakemake -s Snakefile --rulegraph | dot -Tpng -o rg.png`
+- The `all` rule expects the file `output/hello.txt` as its final output.
+- The `example_rule` copies the input file to the output location.
 
-## Les 'wildcards'
+## 4. Creating a DAG
 
-Jusqu'à présent, nous avons utilisé un seul échantillon et fixé son nom en dur dans le code, ce qui n'est pas très pratique. Pour paralléliser le workflow, Snakemake propose un mécanisme efficace : les wildcards (jokers).
+To generate a graph of your workflow, including all samples:
+
+```bash
+snakemake -s Snakefile --dag | dot -Tpng -o dag.png
 ```
+
+For complex workflows with many samples, a simplified rule graph can be generated:
+
+```bash
+snakemake -s Snakefile --rulegraph | dot -Tpng -o rg.png
+```
+
+## 5. Using Wildcards
+
+To scale workflows, Snakemake offers wildcards (placeholders):
+
+```python
 samples = ['A', 'B']
+
 rule all:
     input:
-        "stats/A.txt", "stats/B.txt"
+        expand("stats/{sample}.txt", sample=samples)
+
 rule count:
     input: "{sample}.fastq"
     output: "stats/{sample}.txt"
     shell: "wc {input} > {output}"
 ```
-Avec des centaines de fichiers, nous devrions utiliser la fonction `expand` : 
 
-```
-samples = ['A', 'B']
-rule all:
-    input:
-        expand("stats/{sample}.txt", sample=samples)
-rule count:
-    input: "{sample}.fastq"
-    output: "stats/{sample}.txt"
-    shell: "wc {input} > {output}"
-```
-## Finalisation du workflow d'exemple
+Wildcards allow the same rule to handle multiple files. For large sample lists, use the `expand()` function.
 
-Finalisons le pipeline avec une commande shell correcte : 
+## 6. Python Instead of Shell
 
-```
-samples = ['A', 'B']
-rule all:
-    input:
-        expand("stats/{sample}.txt", sample=samples)
-rule count:
-    input: "{sample}.fastq"
-    output: "stats/{sample}.txt"
-    shell:
-        """
-        wc {input} | awk 'END {{print $1 / 4}}' > {output}
-        """
-```
-Notez la duplication des accolades. La syntaxe réelle d'awk n'utilise qu'une seule accolade. 
-Dans Snakemake, puisque l'accolade fait partie de la syntaxe, elle doit être échappée (dupliquée).
+You can replace shell commands with Python code using the `run` keyword:
 
-
-## Utilisation de python
-
-Plutot que d'utiliser Shell pour mes commandes, il est possible d'utiliser Python.
-Utiliser Python dans une règle est très simple : remplacez `shell` par le mot-clé `run`.
-
-```
-samples = ['A', 'B']
-rule all:
-    input:
-        expand("stats/{sample}.txt", sample=samples)
+```python
 rule count:
     input: "{sample}.fastq"
     output: "stats/{sample}.txt"
     run:
-        count = 0
-        with open(input[0], 'r') as fin:
-            for line in fin.readlines():
-                count += 1
-        with open(output[0], "w") as fout:
-            N = int(count / 4)
-            fout.write("{}".format(N))
+        count = sum(1 for _ in open(input[0]))
+        with open(output[0], "w") as f:
+            f.write(f"{count // 4}\n")
 ```
 
-Si votre code est complexe, vous pouvez utiliser un script externe : 
+For more complex scripts, use an external Python file with the `script` keyword:
 
-```
-samples = ['A', 'B']
-rule all:
-    input:
-        expand("stats/{sample}.txt", sample=samples)
+```python
 rule count:
     input: "{sample}.fastq"
     output: "stats/{sample}.txt"
     script: "script.py"
 ```
 
-Dans le script, vous devez utiliser l'espace de noms snakemake : 
+In `script.py`, use the `snakemake` namespace:
 
-```
-count = 0
-with open(snakemake.input[0], 'r') as fin:
-    for line in fin.readlines():
-        count += 1
-with open(snakemake.output[0], "w") as fout:
-    N = int(count / 4)
-    fout.write("{}".format(N))
+```python
+count = sum(1 for _ in open(snakemake.input[0]))
+with open(snakemake.output[0], "w") as f:
+    f.write(f"{count // 4}\n")
 ```
 
-## Onsuccess
+## 7. Using Onsuccess
 
-L'option `onsuccess` est une étape optionnelle dans Snakemake que tu peux utiliser pour exécuter du code Python après que toutes les règles ont été complétées avec succès. C’est idéal pour générer des rapports, résumer les résultats, ou signaler des points d’attention.
+The `onsuccess` option can be used to execute Python code after successful workflow completion:
 
-```
-samples = ['A', 'B']
-
-rule all:
-    input:
-        expand("stats/{sample}.txt", sample=samples)
-
-rule count:
-    input: "{sample}.fastq"
-    output: "stats/{sample}.txt"
-    script: "script.py"
-
+```python
 onsuccess:
-    # Ce code Python s'exécute lorsque toutes les règles ont été exécutées avec succès
     import glob
-    with open("out.html", "w") as fout:
-        filenames = glob.glob("stats/*.txt")
-        for filename in filenames:
-            with open(filename, "r") as res_file:
-                res = res_file.read()
-            fout.write(f"{filename}: {res}<br>")
+    with open("out.html", "w") as f:
+        for filename in glob.glob("stats/*.txt"):
+            with open(filename) as infile:
+                f.write(f"{filename}: {infile.read()}<br>")
 ```
-Ici, l'option `onsuccess` crée un fichier out.html qui liste les résultats de chaque échantillon en affichant le nom du fichier et son contenu. Ce fichier peut être ouvert dans un navigateur pour une vue d'ensemble rapide des résultats.
 
-> Pour plus de détails, voir le wiki [Advanced-snakemake](https://github.com/Antoine2596/Hackathon_LMMM/wiki/Advanced%E2%80%90Snakemake)
+This example generates an HTML summary report.
+
+> For more advanced details, visit the [Advanced Topics Wiki](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Advanced%E2%80%90Topics).
