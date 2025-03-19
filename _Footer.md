@@ -2,7 +2,7 @@
 
 ## About This Tutorial
 
-This tutorial is an unofficial page maintained by the Martin AMIENS. For more information about Snakemake, visit the [official documentation](https://snakemake.readthedocs.io/en/stable/).
+This tutorial is an unofficial page maintained by Martin AMIENS. For more information about Snakemake, visit the [official documentation](https://snakemake.readthedocs.io/en/stable/).
 
 ## Contributing
 
