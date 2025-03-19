@@ -1,0 +1,23 @@
+# Welcome message
+Welcome to the Snakemake Tutorial for Gourmates! this tutorial is designed to help you master Snakemake, a powerful workflow managment system that simplifies the process of creating reproducible and scalble analyses.
+
+# What is Snakemake
+Snakemake is a workflow management system that enables you to create reproducible and scalable data analyses. It orchestrates the execution of defined tasks, ensuring that each steps is executed in the correct order and only when necessary.
+
+# Benefit of Snakemake
+* Reproducibility: Ensures consistent results across different environments.
+* Scalability: Efficiently handles workflows from small-scale analyses to large-scale data processing.
+* Automation: Automatically determines the necessary tasks based on changes in your data or code.
+
+# Table of Contents:
+## Contents:
+1. [Installation Guide]()
+2. [Constructing a Snakefile]()
+3. [Creating a Workflow]()
+4. [Advanced Topics]()
+5. [Additional Resources]()
+
+# Getting Started
+To get started, proceed to the [Installation Guide]() to set up Snakemake on your system.
+
+
