@@ -11,13 +11,13 @@ Snakemake is a workflow management system that enables you to create reproducibl
 
 # Table of Contents:
 ## Contents:
-1. [Installation Guide]()
-2. [Constructing a Snakefile]()
-3. [Creating a Workflow]()
-4. [Advanced Topics]()
+1. [Installation Guide](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Installation%E2%80%90Guide)
+2. [Constructing a Snakefile](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Construction%E2%80%90SnakeFile)
+3. [Creating a Workflow](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Workflow%E2%80%90creation)
+4. [Advanced Topics](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Advanced%E2%80%90Topics)
 5. [Additional Resources]()
 
 # Getting Started
-To get started, proceed to the [Installation Guide]() to set up Snakemake on your system.
+To get started, proceed to the [Installation Guide](https://github.com/MartinA-Gm/Tutorial_Snakemake/wiki/Installation%E2%80%90Guide) to set up Snakemake on your system.
 
 
