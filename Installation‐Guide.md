@@ -1,60 +1,74 @@
-# Installation de Snakemake sur macOS
+## Overview
+Snakemake is a workflow management system that requires proper installation to function effectively. The recommended installation method is via Conda or Mamba, which also facilitate the management of workflow dependencies.
 
-Ce guide vous explique comment installer Snakemake sur macOS, en utilisant Conda.
+## Prerequisites:
+Before installing Snakemake, ensure you have the following:
+* "Conda-based Python Distribution: It's essential to have a Conda-based Python3 distribution installed. The recommended choice is Miniforge, which provides the required Python and Conda commands." (Source: [Documentation-Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html))
+* Mamba (Optional but Recommended): Mamba is a faster alternative to Conda's default package manager. If you're using a Conda distribution other than Mambaforge, you can install Mamba with:
+`conda install -n base -c conda-forge mamba`
 
-> Documentation SnakeMake : [https://snakemake.readthedocs.io/en/stable/getting_started/installation.html](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
+## Installation Steps:
 
-> Snakemake is available on [PyPi](https://pypi.org/project/snakemake/) as well as through [Conda](https://conda.pydata.org/) and also from source code. You can use one of the following ways for installing Snakemake.
+### Installation using Mamba
+Mamba is faster that conda and is better at resolving conflict with dependencies.
 
-## Vérification de Conda
+1. **Install Mamba:** 
 
-Tout d'abord, vérifions si Conda est déjà installé :
-```
-$ conda --version
-```
-Si vous obtenez un message d'erreur indiquant que `conda: command not found`, vous devez installer Conda.
+If not already installed, add Mamba to your Conda setup:
 
-## Installation de Conda (Miniconda)
+```conda install -n base -c conda-forge mamba```
 
-L'installation conda ne sera pas traité dans ce wiki. Veuillez vous référez à la documentation.
+2. **Create a Snakemake Environment:**
 
-> Documentation Conda: [https://docs.conda.io/projects/conda/en/latest/user-guide/install/macos.html](https://docs.conda.io/projects/conda/en/latest/user-guide/install/macos.html)
+It's best practice to use isolated environments:
 
+`mamba create -c conda-forge -c bioconda -n snakemake snakemake`
 
-## Installation de Snakemake
+3. **Activate the Environment:**
 
-1. Créer un environnement Conda pour Snakemake : 
+Before using Snakemake, activate the environment:
+
+`mamba activate snakemake`
+
+### Installation using Conda
+Conda is well known and is easily usable by new users/developers.
+
+1. **Créer un environnement Conda pour Snakemake :** 
 ```
 conda create -c conda-forge -c bioconda -n snakemake snakemake
 ```
 Cette commande crée un nouvel environnement appelé snakemake et y installe Snakemake ainsi que ses dépendances.
 
-2. Activer l'environnement Snakemake : 
+2. **Activer l'environnement Snakemake :** 
 ```
 conda activate snakemake
 ```
 Votre prompt devrait maintenant indiquer que vous êtes dans l'environnement snakemake.
 
+### Installation using Pip
+If you prefer using `pip`, ensure you have Python 3.6 or higher installed. Then, run:
 
-3. Vérifier l'installation de Snakemake :
+`pip install snakemake`
 
-```
-snakemake --help
-```
-Si Snakemake est installé correctement, vous verrez les options de la commande.
+### Verification
+After installation, verify by checking the Snakemake version: 
 
-## Utilisation et Désactivation
+`snakemake --version`
 
-* Pour utiliser Snakemake, assurez-vous que l'environnement snakemake est activé.
+A successful installation will display the installed Snakemake version.
 
-* Pour désactiver l'environnement et revenir à votre environnement de base, exécutez :
-```
-conda deactivate
-```
+## Additional Resources:
 
-## Notes importantes pour macOS
+Documentation SnakeMake : [https://snakemake.readthedocs.io/en/stable/getting_started/installation.html](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
 
-* Apple Silicon vs. Intel : Assurez-vous de télécharger la version de Miniconda qui correspond à l'architecture de votre Mac (Apple Silicon ou Intel).
-* zsh vs. bash : macOS utilise zsh comme shell par défaut depuis macOS Catalina. Si vous utilisez bash, assurez-vous d'utiliser la bonne commande conda init.
-* Path issues: If conda is not being found after install and terminal restart, ensure that the miniconda3/bin folder is in your path. You can add it manually to your .zshrc or .bash_profile file.
+Snakemake is available on [PyPi](https://pypi.org/project/snakemake/) as well as through [Conda](https://conda.pydata.org/) and also from source code.
+
+Documentation Conda: [https://docs.conda.io/projects/conda/en/latest/user-guide/install/macos.html](https://docs.conda.io/projects/conda/en/latest/user-guide/install/macos.html)
+
+
+## Important Notes for macOS
+
+* **Apple Silicon vs. Intel:** Make sure to download the Miniconda version that corresponds to your Mac's architecture (Apple Silicon or Intel).
+* **zsh vs. bash:** macOS has used zsh as the default shell since macOS Catalina. If you are using bash, make sure to use the correct `conda init command`.
+* **Path issues:** If conda is not being found after install and terminal restart, ensure that the miniconda3/bin folder is in your path. You can add it manually to your .zshrc or .bash_profile file.
 
