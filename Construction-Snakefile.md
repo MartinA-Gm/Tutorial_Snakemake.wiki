@@ -49,7 +49,7 @@ rule process_data:
     input: config["input_file"]
     output: config["output_file"]
     shell:
-        "awk '{print $1, $1}' {input} > {output}"
+        "awk '{{print $1, $1}}' {input} > {output}"
 ```
 
 ### Configuration File
